@@ -1,15 +1,17 @@
 #pragma once
 
-#include <stdlib.h>
-#include <stdio.h>
+#include "dictionary.h"
+#include "error.h"
+#include "type.h"
+#include "reg_and_stack.h"
+
+#include <ctype.h>
+#include <limits.h>
+#include <stdckdint.h>
+#include <stdint.h>
 #include <string.h>
 
-static inline void *not_null(void *ptr) {
-    if (ptr == nullptr) {
-        fprintf(stderr, "failed to memory allocate\n");
-        exit(1);
-    }
-    return ptr;
-}
-#define alloc(Type) calloc(1, sizeof(Type))
-#define new(Type) not_null(alloc(Type))
+slice strtosli(const char *str);
+void string(slice sli);
+
+optionCell as_number(slice sli);

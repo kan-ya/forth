@@ -1,40 +1,31 @@
 #pragma once
 
-#include "error.h"
+#include "reg_and_stack.h"
+#include "type.h"
+#include "primitive.h"
+#include "util.h"
 
-#include <stddef.h>
-#include <stdio.h>
-#include <stdlib.h>
+#include <ctype.h>
+#include <stdint.h>
 
-typedef struct head head;
-typedef enum wordType {Primitive, Colon} wordType;
-typedef struct body body;
-typedef union code code;
+constexpr uint16_t MemorySize=1024;
+extern cell Memory[MemorySize];
 
-extern head *Dictionary;
+void primitive_word(const char *name, fn *func);
+cell *find_word(slice sli);
+cell *next_word(cell *dict);
+void word_not_found(slice sli);
 
+cell *CFA(cell *word);
+cell *flag(cell *word);
 
-union code {
-    function *primitive;
-    body **colon;
-};
+slice next_token(const char **src);
 
-struct body {
-    bool isImmediate;
-    wordType flag;
-    unsigned int codeCount;
-    code code;
-    unsigned int parameterCount;
-    long long int *parameter;
-};
-
-struct head {
-    const char *name;
-    head *next;
-    body *body;
-};
-
-
-head *add_primitive_word(
-        const char *name,
-        function *code);
+/* dictionary entry
+ * name length: u8
+ * name: uc[name length]
+ * next: cell*
+ * flag: uc
+ * code field: cell
+ * prameter field: cell[]
+ */

@@ -1,21 +1,29 @@
 #pragma once
 
-#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-typedef enum errorCode: int8_t {
-    OK = 0,
-    // WordNotFound,
-    StackOverflow,
-    StackUnderflow,
-    ReturnStackOverflow,
-    ReturnStackUnderflow,
-    Overflow,
-    Underflow,
-    DivisionByZero,
-    DivisionOverflow
-} errorCode;
-
-typedef errorCode function(void);
-
-void print_error(errorCode error);
+static inline void so(void) {
+    printf("stack overflow\n");
+    exit(1);}
+static inline void su(void) {
+    printf("stack underflow\n");
+    exit(1);}
+static inline void rso(void) {
+    printf("return stack overflow\n");
+    exit(1);}
+static inline void rsu(void) {
+    printf("return stack underflow\n");
+    exit(1);}
+static inline void oom(void) {
+    printf("out of memory\n");
+    exit(1);}
+static inline void tls(void) {
+    printf("too long string\n");
+    exit(1);}
+static inline void ao(void) {
+    printf("arithmetic overflow\n");
+    exit(1);}
+static inline void au(void) {
+    printf("arithmetic underflow\n");
+    exit(1);}

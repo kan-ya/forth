@@ -1,68 +1,84 @@
-#include "stack.h"
 #include "dictionary.h"
-#include "interpreter.h"
-#include "vocabulary.h"
+#include "primitive.h"
+#include "reg_and_stack.h"
+#include "type.h"
+#include "util.h"
 
-#include <stdint.h>
+cell *SP=Stack,   Stack[StackSize]={},
+     *RP=RStack, RStack[RStackSize]={};
+cell *IP=nullptr, *W=nullptr;
+cell Memory[MemorySize]={};
+cell *Here=Memory, *Latest=nullptr;
+interpreterState State = Interpret;
+const char *Input;
+
+/*
+void execute(cell xt) {
+  if (!xt.fn) return;
+  xt.fn();
+}
+*/
+void inner_interpreter(cell *xt) {
+  cell *baseRP = RP;
+  W = xt;
+  W->fn();
+  while (RP > baseRP) next();
+}
+
+void outer_interpreter(void) {
+  if (!Input) return;
+  slice token;
+  cell *word;
+  optionCell number;
+  while (*Input != '\0') {
+    token = next_token(&Input);
+    if (token.len == 0) return;
+    switch (State) {
+      case Interpret:
+        if ((word=find_word(token))) {
+          inner_interpreter(CFA(word));
+          break;
+        }
+        if ((number=as_number(token)).exist) {
+          push(number.val);
+          break;
+        }
+        word_not_found(token);
+        return;
+      case Compile:
+        if ((word=find_word(token))) {
+          if (flag(word)->val) {
+            inner_interpreter(CFA(word));
+            break;
+          }
+          Here++->ptr=CFA(word);
+          break;
+        }
+        if ((number=as_number(token)).exist) {
+          Here++->ptr
+            =CFA(find_word((slice){3,"lit"}));
+          *Here++=number.val;
+          break;
+        }
+        word_not_found(token);
+        return;
+      default:
+        printf("invalid interpreter state\n");
+        return;
+    }
+  }
+}
 
 
 int main(void) {
-    add_primitive_word("dummy_push", &dummy_push);
-    DummyPushBody = Dictionary->body;
-    add_primitive_word(":", &colon);
-    // ; must be immediate word!
-    add_primitive_word(";", &semicolon);
-    immediate();
-    add_primitive_word("immediate", &immediate);
-
-    add_primitive_word(".", &print);
-    add_primitive_word("emit", &emit);
-    add_primitive_word(".s", &print_stack);
-
-    add_primitive_word("pop", &pop);
-    add_primitive_word("dup", &dup);
-    add_primitive_word("swap", &swap);
-    add_primitive_word("nip", &nip);
-    add_primitive_word("rot", &rot);
-    add_primitive_word("pick", &pick);
-    add_primitive_word("roll", &roll);
-
-    add_primitive_word("+", &add);
-    add_primitive_word("-", &sub);
-    add_primitive_word("*", &mul);
-    add_primitive_word("/", &divi);
-
-    add_primitive_word("not", &not);
-
-    add_primitive_word("invert", &invert);
-    add_primitive_word("and", &and);
-    add_primitive_word("or", &or);
-    add_primitive_word("xor", &xor);
-
-    add_primitive_word("=", &eq);
-    add_primitive_word("!=", &neq);
-    add_primitive_word("<", &lt);
-    add_primitive_word("<=", &lte);
-    add_primitive_word(">", &gt);
-    add_primitive_word(">=", &gte);
-
-    add_primitive_word("R>", &fromR);
-    add_primitive_word(">R", &toR);
-    add_primitive_word("depth", &depth);
-    add_primitive_word("Rdepth", &Rdepth);
-
-
-    add_primitive_word("bye", &bye);
-
-    /*
-    add_primitive_word("@", &fetch);
-    add_primitive_word("!", &store);
-    */
-
-
-    char buffer[1024] = {0};
-    while (fgets(buffer, 1024, stdin)) {
-        interpret(buffer);
-    }
-    return 0;
+  Input = ": foo 123 ; immediate foo";
+  primitive_word("lit", literal);
+  primitive_word("exit", uncol);
+  primitive_word(".", print);
+  primitive_word(":", colon);
+  primitive_word(";", semicolon);
+  immediate();
+  primitive_word("immediate", immediate);
+  outer_interpreter();
+  return 0;
 }
