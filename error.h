@@ -15,6 +15,12 @@ static inline void rso(void) {
 static inline void rsu(void) {
     printf("return stack underflow\n");
     exit(1);}
+static inline void cso(void) {
+    printf("contorol stack overflow\n");
+    exit(1);}
+static inline void csu(void) {
+    printf("contorol stack underflow\n");
+    exit(1);}
 static inline void oom(void) {
     printf("out of memory\n");
     exit(1);}
@@ -26,4 +32,7 @@ static inline void ao(void) {
     exit(1);}
 static inline void au(void) {
     printf("arithmetic underflow\n");
+    exit(1);}
+static inline void zd(void) {
+    printf("zero division\n");
     exit(1);}

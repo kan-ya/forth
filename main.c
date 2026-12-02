@@ -4,8 +4,11 @@
 #include "type.h"
 #include "util.h"
 
+#include <stdio.h>
+
 cell *SP=Stack,   Stack[StackSize]={},
-     *RP=RStack, RStack[RStackSize]={};
+     *RP=RStack, RStack[RStackSize]={},
+     *CP=CStack, CStack[CStackSize]={};
 cell *IP=nullptr, *W=nullptr;
 cell Memory[MemorySize]={};
 cell *Here=Memory, *Latest=nullptr;
@@ -19,6 +22,10 @@ void execute(cell xt) {
 }
 */
 void inner_interpreter(cell *xt) {
+  if (!xt || !xt->fn) {
+    printf("try execute nullptr");
+    exit(1);
+  }
   cell *baseRP = RP;
   W = xt;
   W->fn();
@@ -51,7 +58,8 @@ void outer_interpreter(void) {
             inner_interpreter(CFA(word));
             break;
           }
-          Here++->ptr=CFA(word);
+          //Here++->ptr=CFA(word);
+          *allot(1) = (cell){.ptr = CFA(word)};
           break;
         }
         if ((number=as_number(token)).exist) {
@@ -71,7 +79,6 @@ void outer_interpreter(void) {
 
 
 int main(void) {
-  Input = ": foo 123 ; immediate foo";
   primitive_word("lit", literal);
   primitive_word("exit", uncol);
   primitive_word(".", print);
@@ -79,6 +86,32 @@ int main(void) {
   primitive_word(";", semicolon);
   immediate();
   primitive_word("immediate", immediate);
+  primitive_word("branch", branch);
+  primitive_word("0branch", branch_if_zero);
+  primitive_word("if", forth_if);
+  immediate();
+  primitive_word("then", forth_then);
+  immediate();
+  primitive_word("else", forth_else);
+  immediate();
+  primitive_word(".s", display_stack);
+  primitive_word("dup", dup);
+  primitive_word("drop", drop);
+  primitive_word("swap", swap);
+  primitive_word("over", over);
+  primitive_word("+", add);
+  primitive_word("-", sub);
+  primitive_word("*", mul);
+  primitive_word("/", divi);
+  primitive_word("0=", is_zero);
+  primitive_word("invert", invert);
+  primitive_word("and", and);
+  primitive_word("or", or);
+  primitive_word("xor", xor);
+  primitive_word("<", lt);
+  primitive_word("<=", lte);
+
+  Input = ": f dup 1 <= if drop 1 else dup 1 - f * then ; 5 f .";
   outer_interpreter();
   return 0;
 }

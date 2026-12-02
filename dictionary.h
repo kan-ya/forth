@@ -1,12 +1,6 @@
 #pragma once
 
-#include "reg_and_stack.h"
 #include "type.h"
-#include "primitive.h"
-#include "util.h"
-
-#include <ctype.h>
-#include <stdint.h>
 
 constexpr uint16_t MemorySize=1024;
 extern cell Memory[MemorySize];

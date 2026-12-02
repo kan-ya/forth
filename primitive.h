@@ -1,6 +1,5 @@
 #pragma once
 
-#include "dictionary.h"
 #include "error.h"
 #include "type.h"
 #include "reg_and_stack.h"
@@ -13,6 +12,18 @@ static inline void push(cell val) {
 static inline cell pop(void) {
   if (SP<=Stack) su();
   return *--SP;}
+static inline void rpush(cell val) {
+    if (RP >= RStack + RStackSize) rso();
+    *RP++=val; }
+static inline cell rpop(void) {
+  if (RP<=RStack) rsu();
+  return *--RP;}
+static inline void cpush(cell val) {
+    if (CP >= CStack + CStackSize) cso();
+    *CP++=val; }
+static inline cell cpop(void) {
+  if (CP<=CStack) csu();
+  return *--CP;}
 static inline void nest(void) {
   if (RP >= RStack + RStackSize) rso();
   RP++->ptr = IP;}
@@ -35,3 +46,33 @@ fn print;
 fn colon;
 fn semicolon;
 fn immediate;
+
+fn branch;
+fn branch_if_zero;
+
+fn forth_if;
+fn forth_then;
+fn forth_else;
+
+fn display_stack;
+
+fn dup;
+fn drop;
+fn swap;
+fn over;
+
+fn add;
+fn sub;
+fn mul;
+fn divi;
+
+fn is_zero;
+fn invert;
+fn and;
+fn or;
+fn xor;
+
+fn gt;
+fn gte;
+fn lt;
+fn lte;
