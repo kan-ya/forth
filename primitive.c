@@ -18,7 +18,7 @@ void docol(void) {
   IP = W + 1; }
 void uncol(void) {
   unnest(); }
-void literal(void) {
+void lit(void) {
   push(*IP++);
 }
 
@@ -26,6 +26,29 @@ void print(void) {
   printf("%" PRIdPTR " ", pop().val);
 }
 
+void comma(void) {
+  cell val = pop();
+  cell *entry = allot(1);
+  entry[0] = val;
+}
+
+void lparen(void) {
+  slice rparen = {.len = 1, .adr = ")"};
+  slice token;
+  while (*Input != '\0') {
+    token = next_token(&Input);
+    if (token.len == 0) return;
+    if (token.len == rparen.len &&
+        *token.adr == *rparen.adr)
+      return;
+  }
+}
+void lbracket(void) {
+  State = Interpret;
+}
+void rbracket(void) {
+  State = Compile;
+}
 void colon(void) {
   cell *word = Here;
   cell *oldLatest = Latest;
@@ -80,11 +103,34 @@ void forth_else(void) {
   cpush((cell){.ptr = entry+1});
 }
 
+void get_xt(void) {
+  push((cell){
+      .ptr=CFA(find_word(next_token(&Input)))});
+}
+void tail_call(void) {
+  //printf("tail_call\n");
+  cell *xt = pop().ptr;
+  if (!xt || !xt->fn) {
+    printf("try execute nullptr\n");
+    exit(1);
+  }
+  if (xt->fn == docol) {
+    IP = xt+1;
+    next();
+  } else {
+    xt->fn();
+    uncol();
+  }
+}
+
 void display_stack(void) {
   if (SP-Stack == 0) printf("<-top\n");
   for (unsigned int i = 0; i < SP-Stack; i++)
     printf("%" PRIdPTR " ", Stack[i].val);
   putchar('\n');
+}
+void depth(void) {
+  push((cell){SP-Stack});
 }
 
 void dup(void) {
@@ -101,7 +147,7 @@ void swap(void) {
 }
 void over(void) {
   ptrdiff_t depth = SP-Stack;
-  if (depth<2) so();
+  if (depth<2) su();
   push(*(SP-2));
 }
 

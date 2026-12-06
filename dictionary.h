@@ -19,7 +19,7 @@ slice next_token(const char **src);
  * name length: u8
  * name: uc[name length]
  * next: cell*
- * flag: uc
+ * flag: cell
  * code field: cell
  * prameter field: cell[]
  */

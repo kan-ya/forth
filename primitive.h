@@ -17,7 +17,7 @@ static inline void rpush(cell val) {
     *RP++=val; }
 static inline cell rpop(void) {
   if (RP<=RStack) rsu();
-  return *--RP;}
+  return *--RP; }
 static inline void cpush(cell val) {
     if (CP >= CStack + CStackSize) cso();
     *CP++=val; }
@@ -39,10 +39,15 @@ static inline void next(void) {
 cell *allot(uint16_t count);
 fn docol;
 fn uncol;
-fn literal;
+fn lit;
 
 fn print;
 
+fn comma;
+
+fn lparen;
+fn lbracket;
+fn rbracket;
 fn colon;
 fn semicolon;
 fn immediate;
@@ -54,7 +59,11 @@ fn forth_if;
 fn forth_then;
 fn forth_else;
 
+fn get_xt;
+fn tail_call;
+
 fn display_stack;
+fn depth;
 
 fn dup;
 fn drop;

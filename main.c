@@ -77,11 +77,24 @@ void outer_interpreter(void) {
   }
 }
 
+fn execute;
+void execute(void) {
+  cell *xt = pop().ptr;
+  inner_interpreter(xt);
+}
+
 
 int main(void) {
-  primitive_word("lit", literal);
+  primitive_word("lit", lit);
   primitive_word("exit", uncol);
   primitive_word(".", print);
+  primitive_word(",", comma);
+  primitive_word("(", lparen);
+  immediate();
+  primitive_word("[", lbracket);
+  immediate();
+  primitive_word("]", rbracket);
+  immediate();
   primitive_word(":", colon);
   primitive_word(";", semicolon);
   immediate();
@@ -94,7 +107,12 @@ int main(void) {
   immediate();
   primitive_word("else", forth_else);
   immediate();
+  primitive_word("'", get_xt);
+  immediate();
+  primitive_word("execute", execute);
+  primitive_word("tail-call", tail_call);
   primitive_word(".s", display_stack);
+  primitive_word("depth", depth);
   primitive_word("dup", dup);
   primitive_word("drop", drop);
   primitive_word("swap", swap);
@@ -111,7 +129,16 @@ int main(void) {
   primitive_word("<", lt);
   primitive_word("<=", lte);
 
-  Input = ": f dup 1 <= if drop 1 else dup 1 - f * then ; 5 f .";
+  Input = 
+    // ( tail-call [ ' lit , ' word , ] )
+    ": fact ( n acc -- n-1 acc*n | acc ) "
+    "   over 1 <= if "
+    "      swap drop "
+    "   else "
+    "      over *  swap 1 - swap "
+    "      [ ' lit , ' fact , ] tail-call "
+    "   then ; "
+    "5 1 fact . ";
   outer_interpreter();
   return 0;
 }

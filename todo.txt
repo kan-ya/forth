@@ -1,12 +1,14 @@
 現状では辞書エントリの1セルをimmediateフラグのために割り当てている。同じセル内にcompile-onlyフラグを追加する。ビットかバイトどちらを用いるか要検討。
+    ｰ> バイトを用いる
     compile-onlyにすべきワード
-        if, then, else
+        if, then, else, lit
 ;にifとthenの整合性チェックの追加。
     以下のようなコードをエラーにする[unbalanced control structure]
     : foo if 1 ;
 
 定義中ワードを検索対象にするのか決めること。現状では検索対象になっている。
     定義中にエラーになった後もインタプリタを継続する場合はエラー処理が必要
+        -> 定義中ワードを検索対象に含めるものとする。
 
 immediateはLatestがnullptrの場合どのように扱うのか
 
