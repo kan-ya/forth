@@ -1,7 +1,7 @@
 CC := gcc
 CFLAGS := -std=c23 -pedantic -Wall -Wextra -Werror
 TARGET := forth
-SOURCES := main.c primitive.c dictionary.c util.c
+SOURCES := main.c dictionary.c error.c interpreter.c input.c mem.c primitive.c slice.c stack.c
 
 .PHONY: all clean
 

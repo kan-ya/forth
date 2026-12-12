@@ -1,25 +1,35 @@
 #pragma once
 
-#include "type.h"
+#include "cell.h"
+#include "slice.h"
 
-constexpr uint16_t MemorySize=1024;
-extern cell Memory[MemorySize];
+#include <stdint.h>
 
-void primitive_word(const char *name, fn *func);
-cell *find_word(slice sli);
-cell *next_word(cell *dict);
-void word_not_found(slice sli);
+constexpr intptr_t Immediate = 0xFF;
+constexpr intptr_t CompileOnly = 0xFF00;
 
-cell *CFA(cell *word);
+uint8_t word_name_length(cell* word);
+slice word_name(cell *word);
 cell *flag(cell *word);
+cell *CFA(cell *word);
 
-slice next_token(const char **src);
+cell *find_word(slice sli);
+void undefined_word(slice sli);
 
-/* dictionary entry
- * name length: u8
- * name: uc[name length]
- * next: cell*
- * flag: cell
- * code field: cell
- * prameter field: cell[]
+void primitive_word(
+        const char *name,
+        void (*fn)(void));
+
+void immediate(void);
+void compile_only(void);
+/*
+ * dictionary entry
+ * name-len: byte, name[name-len]
+ * padding
+ * next: cell *
+ * flag: word (immediate, compile-only)
+ * codefield: word
+ * parameterfield: word[]
  */
+
+void pstring(slice sli);

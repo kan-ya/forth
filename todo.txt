@@ -1,7 +1,3 @@
-現状では辞書エントリの1セルをimmediateフラグのために割り当てている。同じセル内にcompile-onlyフラグを追加する。ビットかバイトどちらを用いるか要検討。
-    ｰ> バイトを用いる
-    compile-onlyにすべきワード
-        if, then, else, lit
 ;にifとthenの整合性チェックの追加。
     以下のようなコードをエラーにする[unbalanced control structure]
     : foo if 1 ;
